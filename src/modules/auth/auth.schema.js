@@ -1,5 +1,18 @@
 import { z } from "zod";
 
+export const verifyEmailSchema = z.object({
+  email: z
+    .string({ required_error: "Email is required" })
+    .trim()
+    .toLowerCase()
+    .email("Invalid email address"),
+
+  otp: z
+    .string({ required_error: "OTP is required" })
+    .length(6, "OTP must be 6 digits")
+    .regex(/^\d{6}$/, "OTP must contain only digits"),
+});
+
 export const registerSchema = z.object({
   name: z
     .string({ required_error: "Name is required" })

@@ -1,17 +1,15 @@
 import bcrypt from "bcryptjs";
 import { ApiError } from "../../utils/ApiError.js";
-import { generateOtp, saveOtp } from "../../utils/otp.js";
+import { deleteOtp, generateOtp, saveOtp, verifyOtp } from "../../utils/otp.js";
 import { sendMail, otpEmailTemplate } from "../../utils/mailer.js";
 import { ROLES } from "../../constants/roles.js";
 import { uploadToCloudinary } from "../../config/cloudinary.js";
-import { findUserByEmail, getRoleIdByName, insertUser } from "./auth.repository.js";
+import { findUserByEmail, getRoleIdByName, insertUser, updateUnverifiedUser, markEmailVerified } from "./auth.repository.js";
 
 export const registerService = async ({ name, email, password, phone }, file) => {
   const existing = await findUserByEmail(email);
-  if (existing) throw new ApiError(409, "Email already registered");
 
-  const roleId = await getRoleIdByName(ROLES.CUSTOMER);
-  if (!roleId) throw new ApiError(500, `Role "${ROLES.CUSTOMER}" not found in database`);
+  if (existing?.is_email_verified) throw new ApiError(409, "Email already registered");
 
   const passwordHash = await bcrypt.hash(password, 12);
 
@@ -21,7 +19,17 @@ export const registerService = async ({ name, email, password, phone }, file) =>
     profilePicture = uploaded.secure_url;
   }
 
-  const id = await insertUser({ roleId, name, email, phone, passwordHash, profilePicture });
+  let id;
+  if (existing) {
+    // unverified user — update their details and resend OTP
+    await updateUnverifiedUser({ name, email, phone, passwordHash, profilePicture });
+    id = existing.id;
+  } else {
+    const roleId = await getRoleIdByName(ROLES.CUSTOMER);
+    if (!roleId) throw new ApiError(500, `Role "${ROLES.CUSTOMER}" not found in database`);
+
+    id = await insertUser({ roleId, name, email, phone, passwordHash, profilePicture });
+  }
 
   const otp = generateOtp();
   await saveOtp(email, otp);
@@ -32,4 +40,14 @@ export const registerService = async ({ name, email, password, phone }, file) =>
   });
 
   return { id, name, email, profilePicture };
+};
+
+
+export const verifyOtpService = async ({ email, otp }) => {
+  const result = await verifyOtp(email, otp);
+  if (!result) return false;
+
+  await deleteOtp(email);
+  await markEmailVerified(email);
+  return true;
 };
