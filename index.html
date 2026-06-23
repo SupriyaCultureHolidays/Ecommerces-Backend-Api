@@ -1,0 +1,698 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#bae6fd">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="API Docs">
+<title>E-Commerce API â€” 212 Endpoint Blueprint</title>
+<style>
+  :root {
+    --bg:#f0f2f8; --surface:#ffffff; --border:#dde1ec;
+    --text:#111827; --text2:#374151; --muted:#6b7280;
+    --hover:#f0f4ff; --accent:#3b82f6;
+    --nav-bg:#bae6fd; --nav-border:#7dd3fc;
+    --nav-text:#111827; --nav-muted:#0369a1;
+    --nav-hover:#7dd3fc; --nav-cnt:#7dd3fc;
+    --GET:#059669; --POST:#2563eb; --PUT:#b45309; --PATCH:#c2410c; --DELETE:#b91c1c;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13.5px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+
+  /* HEADER */
+  header{background:var(--nav-bg);border-bottom:1px solid var(--nav-border);padding:14px 20px;position:sticky;top:0;z-index:300;display:flex;align-items:center;gap:14px;}
+  .h-brand{flex:1;min-width:0;}
+  header h1{font-size:15px;font-weight:700;color:#000000;letter-spacing:-0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  header p{color:#1e3a8a;font-size:11px;margin-top:2px;}
+  .h-badges{display:flex;gap:5px;flex-wrap:wrap;align-items:center;flex-shrink:0;}
+  .chip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.3px;}
+  .cg{background:#d1fae5;color:#059669;} .cp{background:#dbeafe;color:#2563eb;}
+  .cu{background:#fef3c7;color:#92400e;} .ca{background:#ffedd5;color:#c2410c;}
+  .cd{background:#fee2e2;color:#b91c1c;}
+  .hamburger{display:none;flex-direction:column;justify-content:center;gap:4px;width:34px;height:34px;cursor:pointer;background:var(--nav-hover);border:1px solid var(--nav-border);border-radius:6px;padding:7px;flex-shrink:0;}
+  .hamburger span{display:block;width:100%;height:2px;background:#000000;border-radius:2px;}
+
+  /* LAYOUT */
+  .layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 60px);}
+
+  /* SIDEBAR */
+  nav{background:var(--nav-bg);border-right:1px solid var(--nav-border);position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;overflow-x:hidden;padding-bottom:24px;}
+  nav::-webkit-scrollbar{width:3px;}
+  nav::-webkit-scrollbar-thumb{background:#1e2d4a;border-radius:2px;}
+  .nav-lbl{padding:14px 18px 10px;font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--nav-muted);border-bottom:1px solid var(--nav-border);margin-bottom:4px;}
+  .ns{padding:12px 18px 3px;font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--nav-muted);}
+  nav a{display:flex;align-items:center;gap:8px;padding:7px 18px;color:var(--nav-text);text-decoration:none;font-size:12.5px;border-left:2px solid transparent;transition:all .12s;}
+  nav a:hover{color:#e2e8f0;background:var(--nav-hover);border-left-color:var(--accent);}
+  nav a .cnt{margin-left:auto;background:var(--nav-cnt);color:#3b4a63;font-size:9.5px;font-weight:700;padding:1px 7px;border-radius:10px;flex-shrink:0;}
+
+  /* OVERLAY */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;}
+  .overlay.open{display:block;}
+
+  /* MAIN */
+  main{padding:22px 28px;overflow-x:hidden;min-width:0;}
+
+  /* SUMMARY */
+  .summary{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .summary h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+  .summary h3 span{font-size:11px;font-weight:700;background:var(--accent);color:#fff;padding:2px 10px;border-radius:20px;}
+  .sum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:7px;}
+  .si{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#f8f9fd;border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--text2);}
+  .si strong{color:var(--accent);font-size:13px;font-weight:700;}
+
+  /* MODULE */
+  .module{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .mh{display:flex;align-items:center;gap:10px;padding:13px 18px;background:#f8f9fd;border-bottom:1px solid var(--border);}
+  .mh h2{font-size:14px;font-weight:700;color:var(--text);letter-spacing:-.2px;}
+  .mc{font-size:10.5px;font-weight:700;color:var(--accent);background:#eff6ff;border:1px solid #bfdbfe;padding:2px 9px;border-radius:20px;margin-left:auto;}
+
+  /* TABLE */
+  .tw{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;min-width:540px;}
+  thead tr{background:#fafbfe;}
+  thead th{text-align:left;padding:8px 12px;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;}
+  tbody tr{border-bottom:1px solid #f0f1f7;transition:background .1s;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:var(--hover);}
+  td{padding:9px 12px;vertical-align:middle;}
+
+  /* METHOD */
+  .method{font-size:9.5px;font-weight:800;letter-spacing:.5px;padding:3px 7px;border-radius:4px;display:inline-block;min-width:54px;text-align:center;font-family:'Consolas','Cascadia Code',monospace;}
+  .GET{color:var(--GET);background:#d1fae5;} .POST{color:var(--POST);background:#dbeafe;}
+  .PUT{color:var(--PUT);background:#fef3c7;} .PATCH{color:var(--PATCH);background:#ffedd5;}
+  .DELETE{color:var(--DELETE);background:#fee2e2;}
+
+  /* ENDPOINT */
+  .ep{font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:11.5px;color:var(--text2);word-break:break-all;}
+  .ep .p{color:var(--accent);font-weight:600;}
+  .desc{color:var(--muted);font-size:12px;}
+
+  /* ROLES */
+  .roles{display:flex;gap:3px;flex-wrap:wrap;}
+  .role-legend{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 18px;margin-bottom:18px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .rl-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-right:4px;}
+  .rl-name{font-size:12px;color:var(--text2);font-weight:500;margin-right:10px;}
+  .role{font-size:9px;font-weight:700;letter-spacing:.5px;padding:2px 6px;border-radius:4px;text-transform:uppercase;white-space:nowrap;}
+  .SA{background:#ede9fe;color:#5b21b6;} .AD{background:#fee2e2;color:#991b1b;}
+  .VN{background:#fef3c7;color:#92400e;} .CU{background:#d1fae5;color:#065f46;}
+  .DP{background:#cffafe;color:#155e75;} .GU{background:#f3f4f6;color:#4b5563;}
+
+  /* RESPONSIVE */
+  @media(max-width:860px){
+    .summary{display:none;}
+    header{padding:10px 14px;}
+    header h1{font-size:13px;}
+    .h-badges{display:none;}
+    .hamburger{display:flex;}
+    .layout{grid-template-columns:1fr;}
+    nav{position:fixed;top:0;left:0;height:100vh;width:255px;z-index:250;transform:translateX(-100%);transition:transform .25s ease;}
+    nav.open{transform:translateX(0);}
+    main{padding:14px;}
+    .mh{padding:10px 13px;}
+    .mh h2{font-size:12.5px;}
+    td,th{padding:7px 9px;}
+    .ep{font-size:11px;}
+  }
+  @media(min-width:861px) and (max-width:1150px){
+    .layout{grid-template-columns:200px 1fr;}
+    main{padding:18px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="hamburger" id="menuBtn" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="h-brand">
+    <h1>E-Commerce Backend API &mdash; Endpoint Blueprint</h1>
+    <p>Industry-level &middot; Role-based &middot; 212 endpoints &middot; 22 modules</p>
+  </div>
+  <div class="h-badges">
+    <span class="chip cg">GET</span>
+    <span class="chip cp">POST</span>
+    <span class="chip cu">PUT</span>
+    <span class="chip ca">PATCH</span>
+    <span class="chip cd">DELETE</span>
+    &nbsp;
+    <span class="role SA">SA</span><span class="role AD">AD</span>
+    <span class="role VN">VN</span><span class="role CU">CU</span>
+    <span class="role DP">DP</span><span class="role GU">GU</span>
+  </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="layout">
+
+<nav id="sidebar">
+  <div class="nav-lbl">API Modules</div>
+  <div class="ns">Auth</div>
+  <a href="#auth">&#128272; Auth &amp; Session <span class="cnt">12</span></a>
+  <div class="ns">Users</div>
+  <a href="#users">&#128100; User Management <span class="cnt">14</span></a>
+  <a href="#address">&#128205; Address <span class="cnt">6</span></a>
+  <div class="ns">Vendor</div>
+  <a href="#vendor">&#127978; Shop / Vendor <span class="cnt">12</span></a>
+  <a href="#inventory">&#128230; Inventory <span class="cnt">8</span></a>
+  <div class="ns">Catalog</div>
+  <a href="#category">&#128193; Category <span class="cnt">10</span></a>
+  <a href="#product">&#128717; Product <span class="cnt">20</span></a>
+  <a href="#variant">&#127912; Variant &amp; Attribute <span class="cnt">8</span></a>
+  <div class="ns">Shopping</div>
+  <a href="#cart">&#128722; Cart <span class="cnt">7</span></a>
+  <a href="#wishlist">&#10084; Wishlist <span class="cnt">5</span></a>
+  <a href="#search">&#128269; Search &amp; Filter <span class="cnt">6</span></a>
+  <div class="ns">Commerce</div>
+  <a href="#order">&#128203; Order <span class="cnt">18</span></a>
+  <a href="#payment">&#128179; Payment <span class="cnt">12</span></a>
+  <a href="#coupon">&#127903; Coupon &amp; Discount <span class="cnt">10</span></a>
+  <a href="#flashsale">&#9889; Flash Sale <span class="cnt">7</span></a>
+  <div class="ns">Post-Order</div>
+  <a href="#delivery">&#128666; Delivery &amp; Tracking <span class="cnt">10</span></a>
+  <a href="#return">&#8617; Return &amp; Refund <span class="cnt">10</span></a>
+  <a href="#review">&#11088; Review &amp; Rating <span class="cnt">9</span></a>
+  <div class="ns">Platform</div>
+  <a href="#notification">&#128276; Notification <span class="cnt">8</span></a>
+  <a href="#support">&#128172; Support / Chat <span class="cnt">8</span></a>
+  <a href="#analytics">&#128202; Analytics &amp; Reports <span class="cnt">14</span></a>
+  <a href="#settings">&#9881; Platform Settings <span class="cnt">8</span></a>
+</nav>
+
+<main>
+
+<div class="role-legend">
+  <span class="rl-title">Role Legend:</span>
+  <span class="role SA">SA</span><span class="rl-name">Super Admin</span>
+  <span class="role AD">AD</span><span class="rl-name">Admin</span>
+  <span class="role VN">VN</span><span class="rl-name">Vendor</span>
+  <span class="role CU">CU</span><span class="rl-name">Customer</span>
+  <span class="role DP">DP</span><span class="rl-name">Delivery Person</span>
+  <span class="role GU">GU</span><span class="rl-name">Guest</span>
+</div>
+<div class="summary">
+  <h3>Total Endpoints <span>212</span></h3>
+  <div class="sum-grid">
+    <div class="si">Auth &amp; Session <strong>12</strong></div>
+    <div class="si">User Management <strong>14</strong></div>
+    <div class="si">Address <strong>6</strong></div>
+    <div class="si">Vendor / Shop <strong>12</strong></div>
+    <div class="si">Inventory <strong>8</strong></div>
+    <div class="si">Category <strong>10</strong></div>
+    <div class="si">Product <strong>20</strong></div>
+    <div class="si">Variant &amp; Attribute <strong>8</strong></div>
+    <div class="si">Cart <strong>7</strong></div>
+    <div class="si">Wishlist <strong>5</strong></div>
+    <div class="si">Search &amp; Filter <strong>6</strong></div>
+    <div class="si">Order <strong>18</strong></div>
+    <div class="si">Payment <strong>12</strong></div>
+    <div class="si">Coupon &amp; Discount <strong>10</strong></div>
+    <div class="si">Flash Sale <strong>7</strong></div>
+    <div class="si">Delivery &amp; Tracking <strong>10</strong></div>
+    <div class="si">Return &amp; Refund <strong>10</strong></div>
+    <div class="si">Review &amp; Rating <strong>9</strong></div>
+    <div class="si">Notification <strong>8</strong></div>
+    <div class="si">Support / Chat <strong>8</strong></div>
+    <div class="si">Analytics &amp; Reports <strong>14</strong></div>
+    <div class="si">Platform Settings <strong>8</strong></div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div class="module" id="auth">
+  <div class="mh"><h2>&#128272; Auth &amp; Session</h2><span class="mc">12</span></div>
+  <div class="tw"><table>
+    <thead><tr><th style="width:68px">Method</th><th style="width:310px">Endpoint</th><th>Description</th><th style="width:145px">Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/register</td><td class="desc">Customer self-registration</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/login</td><td class="desc">Login with email + password, returns JWT</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/logout</td><td class="desc">Invalidate refresh token</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/refresh-token</td><td class="desc">Get new access token via refresh token</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/forgot-password</td><td class="desc">Send password reset OTP/link to email</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/reset-password</td><td class="desc">Reset password with token</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/verify-email</td><td class="desc">Verify email via OTP</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/resend-otp</td><td class="desc">Resend email verification OTP</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/google</td><td class="desc">OAuth2 login with Google</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/change-password</td><td class="desc">Change password (authenticated)</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/auth/vendor/register</td><td class="desc">Vendor self-registration (pending approval)</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/auth/me</td><td class="desc">Get current authenticated user info</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span><span class="role AD">AD</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- USERS -->
+<div class="module" id="users">
+  <div class="mh"><h2>&#128100; User Management</h2><span class="mc">14</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/users</td><td class="desc">List all users (paginated, filterable)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/users/<span class="p">:id</span></td><td class="desc">Get single user details</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/users/<span class="p">:id</span>/status</td><td class="desc">Ban / unban / activate user</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/users/<span class="p">:id</span></td><td class="desc">Soft-delete user account</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/users/<span class="p">:id</span>/role</td><td class="desc">Change user role (promote to admin)</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/users/profile</td><td class="desc">Get own profile</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/users/profile</td><td class="desc">Update own profile (name, phone, avatar)</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/users/profile/avatar</td><td class="desc">Upload / change profile avatar</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/users/profile</td><td class="desc">Request account deletion (self)</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/users/<span class="p">:id</span>/orders</td><td class="desc">Get all orders of a user</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/users/<span class="p">:id</span>/reviews</td><td class="desc">Get all reviews by a user</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/users/search</td><td class="desc">Search users by name / email</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/admin/create</td><td class="desc">Create new admin account</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/users/admins</td><td class="desc">List all admins</td><td class="roles"><span class="role SA">SA</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ADDRESS -->
+<div class="module" id="address">
+  <div class="mh"><h2>&#128205; Address Management</h2><span class="mc">6</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/users/addresses</td><td class="desc">Get all saved addresses</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/users/addresses</td><td class="desc">Add new delivery address</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method PUT">PUT</span></td><td class="ep">/api/v1/users/addresses/<span class="p">:id</span></td><td class="desc">Update a saved address</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/users/addresses/<span class="p">:id</span></td><td class="desc">Remove a saved address</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/users/addresses/<span class="p">:id</span>/default</td><td class="desc">Set address as default</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/users/addresses/<span class="p">:id</span></td><td class="desc">Get single address details</td><td class="roles"><span class="role CU">CU</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- VENDOR -->
+<div class="module" id="vendor">
+  <div class="mh"><h2>&#127978; Shop / Vendor Management</h2><span class="mc">12</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendors</td><td class="desc">List all vendors (paginated)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendors/pending</td><td class="desc">List vendors awaiting approval</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendors/<span class="p">:id</span></td><td class="desc">Get vendor / shop public profile</td><td class="roles"><span class="role GU">GU</span><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/vendors/<span class="p">:id</span>/approve</td><td class="desc">Approve vendor registration</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/vendors/<span class="p">:id</span>/reject</td><td class="desc">Reject vendor with reason</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/vendors/<span class="p">:id</span>/suspend</td><td class="desc">Suspend vendor account</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/shop</td><td class="desc">Vendor views own shop info</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/vendor/shop</td><td class="desc">Update shop name, logo, description, banner</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/dashboard</td><td class="desc">Vendor dashboard stats (sales, orders, revenue)</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/earnings</td><td class="desc">Vendor earnings breakdown + payout history</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/vendor/payout-request</td><td class="desc">Request payout withdrawal</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendors/<span class="p">:id</span>/products</td><td class="desc">Get all products of a specific vendor</td><td class="roles"><span class="role GU">GU</span><span class="role CU">CU</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- INVENTORY -->
+<div class="module" id="inventory">
+  <div class="mh"><h2>&#128230; Inventory Management</h2><span class="mc">8</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/inventory</td><td class="desc">View all product stock levels</td><td class="roles"><span class="role VN">VN</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/vendor/inventory/<span class="p">:productId</span></td><td class="desc">Update stock quantity</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/inventory/low-stock</td><td class="desc">Get products below stock threshold</td><td class="roles"><span class="role VN">VN</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/inventory/out-of-stock</td><td class="desc">List out-of-stock products</td><td class="roles"><span class="role VN">VN</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/vendor/inventory/bulk-update</td><td class="desc">Bulk stock update via CSV/JSON</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/inventory/logs</td><td class="desc">Stock change audit log</td><td class="roles"><span class="role VN">VN</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/vendor/inventory/threshold</td><td class="desc">Set low-stock alert threshold</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/inventory/export</td><td class="desc">Export inventory as CSV</td><td class="roles"><span class="role VN">VN</span><span class="role AD">AD</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- CATEGORY -->
+<div class="module" id="category">
+  <div class="mh"><h2>&#128193; Category &amp; Subcategory</h2><span class="mc">10</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/categories</td><td class="desc">List all root categories</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/categories/tree</td><td class="desc">Full category tree (nested)</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/categories/<span class="p">:id</span></td><td class="desc">Get single category with subcategories</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/categories</td><td class="desc">Create new category</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PUT">PUT</span></td><td class="ep">/api/v1/categories/<span class="p">:id</span></td><td class="desc">Update category (name, image, parent)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/categories/<span class="p">:id</span></td><td class="desc">Delete category (if no products linked)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/categories/<span class="p">:id</span>/products</td><td class="desc">Get all products in a category</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/categories/<span class="p">:id</span>/subcategories</td><td class="desc">Add subcategory under a category</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/categories/<span class="p">:id</span>/status</td><td class="desc">Toggle category visibility</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/categories/reorder</td><td class="desc">Reorder category display positions</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- PRODUCT -->
+<div class="module" id="product">
+  <div class="mh"><h2>&#128717; Product Management</h2><span class="mc">20</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/products</td><td class="desc">Public product listing (paginated, sorted)</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/products/<span class="p">:id</span></td><td class="desc">Public product detail page</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/products/<span class="p">:slug</span>/slug</td><td class="desc">Get product by SEO slug</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/products/featured</td><td class="desc">Get featured / promoted products</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/products/new-arrivals</td><td class="desc">Recently added products</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/products/best-sellers</td><td class="desc">Top-selling products</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/products/related/<span class="p">:id</span></td><td class="desc">Related products by category / tags</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/vendor/products</td><td class="desc">Create new product</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/products</td><td class="desc">Vendor's own product list</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/products/<span class="p">:id</span></td><td class="desc">Get own product detail</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method PUT">PUT</span></td><td class="ep">/api/v1/vendor/products/<span class="p">:id</span></td><td class="desc">Update product details</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/vendor/products/<span class="p">:id</span></td><td class="desc">Delete product (soft delete)</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/vendor/products/<span class="p">:id</span>/images</td><td class="desc">Upload product images</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/vendor/products/<span class="p">:id</span>/images/<span class="p">:imgId</span></td><td class="desc">Remove a product image</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/vendor/products/<span class="p">:id</span>/status</td><td class="desc">Publish / draft / archive product</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/products</td><td class="desc">Admin: list all products across vendors</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/products/pending</td><td class="desc">Products awaiting admin approval</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/products/<span class="p">:id</span>/approve</td><td class="desc">Approve product listing</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/products/<span class="p">:id</span>/reject</td><td class="desc">Reject product with reason</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/products/<span class="p">:id</span>/feature</td><td class="desc">Feature / unfeature a product</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- VARIANT -->
+<div class="module" id="variant">
+  <div class="mh"><h2>&#127912; Variant &amp; Attribute</h2><span class="mc">8</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/products/<span class="p">:id</span>/variants</td><td class="desc">List all variants of a product</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/vendor/products/<span class="p">:id</span>/variants</td><td class="desc">Add new variant (color / size / etc.)</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method PUT">PUT</span></td><td class="ep">/api/v1/vendor/products/<span class="p">:id</span>/variants/<span class="p">:vid</span></td><td class="desc">Update variant price / stock / image</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/vendor/products/<span class="p">:id</span>/variants/<span class="p">:vid</span></td><td class="desc">Delete a variant</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/attributes</td><td class="desc">List global attribute types (color, size, material)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/attributes</td><td class="desc">Create new attribute type</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PUT">PUT</span></td><td class="ep">/api/v1/attributes/<span class="p">:id</span></td><td class="desc">Update attribute</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/attributes/<span class="p">:id</span></td><td class="desc">Delete attribute</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- CART -->
+<div class="module" id="cart">
+  <div class="mh"><h2>&#128722; Cart</h2><span class="mc">7</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/cart</td><td class="desc">Get current cart with totals</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/cart/items</td><td class="desc">Add item to cart (productId, variantId, qty)</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/cart/items/<span class="p">:itemId</span></td><td class="desc">Update item quantity</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/cart/items/<span class="p">:itemId</span></td><td class="desc">Remove item from cart</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/cart</td><td class="desc">Clear entire cart</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/cart/apply-coupon</td><td class="desc">Apply coupon code to cart</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/cart/remove-coupon</td><td class="desc">Remove applied coupon</td><td class="roles"><span class="role CU">CU</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- WISHLIST -->
+<div class="module" id="wishlist">
+  <div class="mh"><h2>&#10084; Wishlist</h2><span class="mc">5</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/wishlist</td><td class="desc">Get user wishlist</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/wishlist</td><td class="desc">Add product to wishlist</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/wishlist/<span class="p">:productId</span></td><td class="desc">Remove product from wishlist</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/wishlist</td><td class="desc">Clear entire wishlist</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/wishlist/move-to-cart</td><td class="desc">Move all wishlist items to cart</td><td class="roles"><span class="role CU">CU</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- SEARCH -->
+<div class="module" id="search">
+  <div class="mh"><h2>&#128269; Search &amp; Filter</h2><span class="mc">6</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/search/products</td><td class="desc">Full-text product search (q, category, price, rating)</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/search/suggestions</td><td class="desc">Autocomplete suggestions as user types</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/search/filters</td><td class="desc">Available filter options for a category</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/search/trending</td><td class="desc">Trending search keywords</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/search/vendors</td><td class="desc">Search vendor / shop by name</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/search/history</td><td class="desc">User recent search history</td><td class="roles"><span class="role CU">CU</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ORDER -->
+<div class="module" id="order">
+  <div class="mh"><h2>&#128203; Order Management</h2><span class="mc">18</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/orders</td><td class="desc">Place order from cart (checkout)</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/orders</td><td class="desc">Customer own order history</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/orders/<span class="p">:id</span></td><td class="desc">Get single order details</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/orders/<span class="p">:id</span>/cancel</td><td class="desc">Cancel order (before shipped)</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/orders/<span class="p">:id</span>/invoice</td><td class="desc">Download invoice PDF</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/orders</td><td class="desc">All orders containing vendor products</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/orders/<span class="p">:id</span></td><td class="desc">Vendor order item detail</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/vendor/orders/<span class="p">:id</span>/status</td><td class="desc">Update order status (processing to shipped)</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/vendor/orders/<span class="p">:id</span>/tracking</td><td class="desc">Add tracking number and courier</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/orders</td><td class="desc">Admin: all platform orders</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/orders/<span class="p">:id</span></td><td class="desc">Admin: full order detail</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/orders/<span class="p">:id</span>/status</td><td class="desc">Admin force-update order status</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/orders/export</td><td class="desc">Export orders as CSV by date range</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/delivery/orders</td><td class="desc">Orders assigned to delivery person</td><td class="roles"><span class="role DP">DP</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/delivery/orders/<span class="p">:id</span>/pickup</td><td class="desc">Mark order as picked up</td><td class="roles"><span class="role DP">DP</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/delivery/orders/<span class="p">:id</span>/delivered</td><td class="desc">Mark order as delivered</td><td class="roles"><span class="role DP">DP</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/delivery/orders/<span class="p">:id</span>/failed</td><td class="desc">Mark delivery as failed with reason</td><td class="roles"><span class="role DP">DP</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/orders/checkout/validate</td><td class="desc">Pre-checkout validation (stock, address, coupon)</td><td class="roles"><span class="role CU">CU</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- PAYMENT -->
+<div class="module" id="payment">
+  <div class="mh"><h2>&#128179; Payment</h2><span class="mc">12</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/payments/initiate</td><td class="desc">Initiate payment (returns payment URL/token)</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/payments/verify</td><td class="desc">Verify payment after gateway callback</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/payments/webhook</td><td class="desc">Gateway webhook handler (SSLCommerz / Stripe)</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/payments/<span class="p">:orderId</span></td><td class="desc">Get payment status for an order</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/payments/<span class="p">:orderId</span>/retry</td><td class="desc">Retry failed payment</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/payments</td><td class="desc">All platform transactions</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/payments/<span class="p">:id</span></td><td class="desc">Single transaction detail</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/admin/payments/refund</td><td class="desc">Trigger manual refund</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/payouts</td><td class="desc">Pending vendor payout requests</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/payouts/<span class="p">:id</span>/approve</td><td class="desc">Approve and process vendor payout</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/payouts/<span class="p">:id</span>/reject</td><td class="desc">Reject payout request</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/payments/methods</td><td class="desc">List available payment methods</td><td class="roles"><span class="role GU">GU</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- COUPON -->
+<div class="module" id="coupon">
+  <div class="mh"><h2>&#127903; Coupon &amp; Discount</h2><span class="mc">10</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/coupons</td><td class="desc">List all coupons</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/admin/coupons</td><td class="desc">Create coupon (flat / percent / free-shipping)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PUT">PUT</span></td><td class="ep">/api/v1/admin/coupons/<span class="p">:id</span></td><td class="desc">Update coupon (amount, expiry, limit)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/admin/coupons/<span class="p">:id</span></td><td class="desc">Delete coupon</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/coupons/<span class="p">:id</span>/toggle</td><td class="desc">Enable / disable coupon</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/coupons/validate</td><td class="desc">Validate coupon code (returns discount amount)</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/coupons/<span class="p">:id</span>/usage</td><td class="desc">Coupon usage analytics</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/coupons</td><td class="desc">Vendor-specific coupons</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/vendor/coupons</td><td class="desc">Vendor creates own shop coupon</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/vendor/coupons/<span class="p">:id</span></td><td class="desc">Vendor deletes own coupon</td><td class="roles"><span class="role VN">VN</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- FLASH SALE -->
+<div class="module" id="flashsale">
+  <div class="mh"><h2>&#9889; Flash Sale &amp; Deals</h2><span class="mc">7</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/flash-sales</td><td class="desc">Active flash sales (public)</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/flash-sales/<span class="p">:id</span></td><td class="desc">Flash sale detail + products</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/admin/flash-sales</td><td class="desc">Create flash sale (start/end time, discount%)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PUT">PUT</span></td><td class="ep">/api/v1/admin/flash-sales/<span class="p">:id</span></td><td class="desc">Update flash sale</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/admin/flash-sales/<span class="p">:id</span></td><td class="desc">Cancel / remove flash sale</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/admin/flash-sales/<span class="p">:id</span>/products</td><td class="desc">Add products to flash sale</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/admin/flash-sales/<span class="p">:id</span>/products/<span class="p">:pid</span></td><td class="desc">Remove product from flash sale</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- DELIVERY -->
+<div class="module" id="delivery">
+  <div class="mh"><h2>&#128666; Delivery &amp; Tracking</h2><span class="mc">10</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/orders/<span class="p">:id</span>/tracking</td><td class="desc">Live tracking status for customer</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/delivery-persons</td><td class="desc">List all delivery personnel</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/admin/delivery-persons</td><td class="desc">Register new delivery person</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/delivery-persons/<span class="p">:id</span>/status</td><td class="desc">Activate / deactivate delivery person</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/admin/orders/<span class="p">:id</span>/assign-delivery</td><td class="desc">Assign delivery person to an order</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/delivery/profile</td><td class="desc">Delivery person own profile</td><td class="roles"><span class="role DP">DP</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/delivery/location</td><td class="desc">Update real-time GPS location</td><td class="roles"><span class="role DP">DP</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/delivery/history</td><td class="desc">Delivery person delivery history</td><td class="roles"><span class="role DP">DP</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/shipping-zones</td><td class="desc">List shipping zones + rates</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/admin/shipping-zones</td><td class="desc">Create shipping zone with rate rules</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- RETURN -->
+<div class="module" id="return">
+  <div class="mh"><h2>&#8617; Return &amp; Refund</h2><span class="mc">10</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/orders/<span class="p">:id</span>/return</td><td class="desc">Submit return request with reason + images</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/orders/returns</td><td class="desc">Customer return history</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/orders/returns/<span class="p">:id</span></td><td class="desc">Return request status detail</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/returns</td><td class="desc">All return requests</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/returns/<span class="p">:id</span>/approve</td><td class="desc">Approve return request</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/returns/<span class="p">:id</span>/reject</td><td class="desc">Reject return with reason</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/admin/returns/<span class="p">:id</span>/refund</td><td class="desc">Process refund after approval</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/returns</td><td class="desc">Returns for vendor products</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/vendor/returns/<span class="p">:id</span>/respond</td><td class="desc">Vendor accepts or disputes return</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/refunds</td><td class="desc">All processed refund transactions</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- REVIEW -->
+<div class="module" id="review">
+  <div class="mh"><h2>&#11088; Review &amp; Rating</h2><span class="mc">9</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/products/<span class="p">:id</span>/reviews</td><td class="desc">Product reviews (paginated, sortable)</td><td class="roles"><span class="role GU">GU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/products/<span class="p">:id</span>/reviews</td><td class="desc">Submit review (only for purchased products)</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method PUT">PUT</span></td><td class="ep">/api/v1/reviews/<span class="p">:id</span></td><td class="desc">Update own review</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/reviews/<span class="p">:id</span></td><td class="desc">Delete own review</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/reviews/<span class="p">:id</span>/helpful</td><td class="desc">Mark review as helpful</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/reviews/<span class="p">:id</span>/report</td><td class="desc">Report a review as abusive</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/reviews</td><td class="desc">All reviews (with reported filter)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/admin/reviews/<span class="p">:id</span></td><td class="desc">Admin removes a review</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/vendor/reviews/<span class="p">:id</span>/reply</td><td class="desc">Vendor reply to a review</td><td class="roles"><span class="role VN">VN</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="module" id="notification">
+  <div class="mh"><h2>&#128276; Notification</h2><span class="mc">8</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/notifications</td><td class="desc">Get all notifications (paginated)</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/notifications/<span class="p">:id</span>/read</td><td class="desc">Mark single notification as read</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/notifications/read-all</td><td class="desc">Mark all notifications as read</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method DELETE">DELETE</span></td><td class="ep">/api/v1/notifications/<span class="p">:id</span></td><td class="desc">Delete a notification</td><td class="roles"><span class="role CU">CU</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/notifications/unread-count</td><td class="desc">Get unread notification count</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/notifications/preferences</td><td class="desc">Toggle email / push / SMS preferences</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/admin/notifications/broadcast</td><td class="desc">Send broadcast notification to all / segment</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/notifications/push-token</td><td class="desc">Register FCM push token for device</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- SUPPORT -->
+<div class="module" id="support">
+  <div class="mh"><h2>&#128172; Support / Chat</h2><span class="mc">8</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/support/tickets</td><td class="desc">Create support ticket</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/support/tickets</td><td class="desc">List own support tickets</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/support/tickets/<span class="p">:id</span></td><td class="desc">Ticket detail with messages</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td class="ep">/api/v1/support/tickets/<span class="p">:id</span>/reply</td><td class="desc">Reply to a ticket thread</td><td class="roles"><span class="role CU">CU</span><span class="role VN">VN</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/support/tickets/<span class="p">:id</span>/close</td><td class="desc">Close a resolved ticket</td><td class="roles"><span class="role CU">CU</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/support/tickets</td><td class="desc">Admin: all tickets (filter by status / priority)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/support/tickets/<span class="p">:id</span>/assign</td><td class="desc">Assign ticket to support agent</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/support/tickets/<span class="p">:id</span>/priority</td><td class="desc">Set ticket priority (low/medium/high/urgent)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="module" id="analytics">
+  <div class="mh"><h2>&#128202; Analytics &amp; Reports</h2><span class="mc">14</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/analytics/overview</td><td class="desc">Platform KPIs (GMV, orders, users, revenue)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/analytics/revenue</td><td class="desc">Revenue chart by day / week / month</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/analytics/orders</td><td class="desc">Order trends + status breakdown</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/analytics/top-products</td><td class="desc">Best performing products</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/analytics/top-vendors</td><td class="desc">Top earning vendors</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/analytics/top-categories</td><td class="desc">Category-wise sales breakdown</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/analytics/users</td><td class="desc">User growth, retention, churn</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/analytics/geography</td><td class="desc">Sales by city / region</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/analytics/coupon-performance</td><td class="desc">Coupon conversion and discount impact</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/analytics/overview</td><td class="desc">Vendor dashboard KPIs</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/analytics/revenue</td><td class="desc">Vendor revenue chart</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/analytics/top-products</td><td class="desc">Vendor best-selling products</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/vendor/analytics/customer-insights</td><td class="desc">Repeat buyers, average order value</td><td class="roles"><span class="role VN">VN</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/reports/export</td><td class="desc">Export full report (CSV/PDF, date range)</td><td class="roles"><span class="role SA">SA</span><span class="role AD">AD</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="module" id="settings">
+  <div class="mh"><h2>&#9881; Platform Settings</h2><span class="mc">8</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/settings</td><td class="desc">Get all platform config</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/settings/general</td><td class="desc">Update site name, logo, currency, timezone</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/settings/commission</td><td class="desc">Set platform commission % from vendor sales</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/settings/payment-gateways</td><td class="desc">Configure payment gateway credentials</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/settings/email-templates</td><td class="desc">Edit transactional email templates</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td class="ep">/api/v1/admin/settings/maintenance</td><td class="desc">Toggle maintenance mode on / off</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/admin/audit-logs</td><td class="desc">Admin action audit trail</td><td class="roles"><span class="role SA">SA</span></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td class="ep">/api/v1/health</td><td class="desc">API health check (public)</td><td class="roles"><span class="role GU">GU</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+</main>
+</div>
+
+<script>
+  var btn=document.getElementById('menuBtn'),
+      sb=document.getElementById('sidebar'),
+      ov=document.getElementById('overlay');
+  function openNav(){sb.classList.add('open');ov.classList.add('open');}
+  function closeNav(){sb.classList.remove('open');ov.classList.remove('open');}
+  btn.addEventListener('click',function(){sb.classList.contains('open')?closeNav():openNav();});
+  ov.addEventListener('click',closeNav);
+  sb.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){if(window.innerWidth<=860)closeNav();});});
+</script>
+<script>
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js');
+    });
+  }
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
